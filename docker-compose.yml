@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: tickets_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: assistencia_tecnica
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Mount the SQL files in order so that schema/inserts run before views/procedures/triggers
+      - "./create e insert - assistencia técnica.sql:/docker-entrypoint-initdb.d/01-create-insert.sql"
+      - "./views functions procedures triggers - assistencia técnica.sql:/docker-entrypoint-initdb.d/02-views-functions.sql"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d assistencia_tecnica"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tickets_app
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: assistencia_tecnica
+      DB_SSLMODE: disable
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

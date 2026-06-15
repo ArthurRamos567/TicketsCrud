@@ -1,0 +1,7 @@
+.git
+.gitignore
+.env
+tickets-crud
+*.sql
+Dockerfile
+docker-compose.yml

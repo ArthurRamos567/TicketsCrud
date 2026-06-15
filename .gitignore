@@ -1,0 +1,6 @@
+/tickets-crud
+/*.local
+/*.out
+/vendor/
+.env
+
