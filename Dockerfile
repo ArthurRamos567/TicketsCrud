@@ -13,7 +13,9 @@ RUN go mod download
 # Copy the source code
 COPY . .
 
-# Build the binary
+# Resolve modules (regenerates go.sum so newly added deps like go-chi/cors
+# are recorded) and build the binary
+RUN go mod tidy
 RUN CGO_ENABLED=0 GOOS=linux go build -o main .
 
 # Run stage

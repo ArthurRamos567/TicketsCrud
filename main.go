@@ -5,9 +5,11 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
 	"tickets-crud/pkg"
 )
 
@@ -30,6 +32,17 @@ func main() {
 	}
 
 	r := chi.NewRouter()
+
+	// Enable CORS for the Angular dashboard. Origins come from CORS_ORIGINS
+	// (comma-separated); the default covers the Angular dev server.
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   strings.Split(getEnv("CORS_ORIGINS", "http://localhost:4200"), ","),
+		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Authorization", "Content-Type"},
+		AllowCredentials: false,
+		MaxAge:           300,
+	}))
+
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 
