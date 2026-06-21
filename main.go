@@ -52,9 +52,16 @@ func main() {
 		w.Write([]byte("pong"))
 	})
 
+	// Serve uploaded files publicly so attachment links work without a token.
+	fileServer := http.FileServer(http.Dir(pkg.UploadDir))
+	r.Handle("/uploads/*", http.StripPrefix("/uploads/", fileServer))
+
 	// Protected routes
 	r.Group(func(r chi.Router) {
 		r.Use(pkg.AuthMiddleware)
+
+		// File upload (returns metadata used to create an Arquivo)
+		r.Post("/upload", pkg.UploadFile)
 
 		// Register routes for the 6 models
 		pkg.RegisterUsuarioRoutes(r)
